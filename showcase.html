@@ -92,28 +92,15 @@ window.dispatchEvent(new Event("three-ready"));
 <button data-mode="night" class="on">夜景</button>
 <button data-mode="day">白天</button>
 </div>
-<button class="pill" id="listBtn">选组件</button>
 <button class="pill on" id="fxBtn">效果：开</button>
+<button class="pill" onclick="location.href='index.html'">素材库示例 Demo</button>
+<button class="pill" onclick="window.open('https://github.com/caijinabc123/event-build-3d')">GitHub</button>
 </div>
 
-<nav id="list" aria-label="组件列表"><h2>点一件选中它</h2><div id="listItems"></div></nav>
 
-<section id="panel" aria-label="组件改动需求">
-<button id="close" aria-label="关闭">✕</button>
-<h2 id="pname"></h2>
-<p id="spec"></p>
-<label for="need">想怎么改？</label>
-<textarea id="need" placeholder="比如：往外移 0.5 米，帕灯换成白色"></textarea>
-<textarea id="out" readonly aria-label="改动需求文本"></textarea>
-<div class="row">
-<button id="make">生成改动文本</button>
-<button id="copy">复制</button>
-</div>
-<p id="msg"></p>
-</section>
 
 <div id="specs">舞台 8×6m · T台 6×3m · LED大屏 8×4m · 灯光架连体八字 150°</div>
-<p id="hint">拖动旋转 · 滚轮/双指缩放 · 点舞台上的组件可提改动需求</p>
+<p id="hint">拖动旋转 · 滚轮/双指缩放 / Drag to orbit · Scroll to zoom</p>
 <div id="err"></div>
 <div id="boot"><span id="bootMsg">正在加载 3D 舞台…</span></div>
 
@@ -382,93 +369,6 @@ setFx(m.fx);
 }
 document.getElementById("modes").addEventListener("click",function(e){
 if(e.target.dataset && e.target.dataset.mode) setMode(e.target.dataset.mode);
-});
-
-/* ---------- 点选组件 + 改动弹窗 ---------- */
-var panel=document.getElementById("panel"), list=document.getElementById("list"),
-need=document.getElementById("need"), out=document.getElementById("out"),
-copyBtn=document.getElementById("copy"), msg=document.getElementById("msg"),
-selected=null, helper=null;
-
-function solidBox(group){
-var box=new THREE.Box3(), tmp=new THREE.Box3();
-group.updateWorldMatrix(true,true);
-group.traverse(function(o){
-if(!o.isMesh ||!o.geometry) return;
-var m=Array.isArray(o.material)?o.material[0]:o.material;
-if(m && m.transparent) return; /* 光束锥不算进高亮框 */
-if(o.isInstancedMesh){ o.computeBoundingBox();
-tmp.copy(o.boundingBox).applyMatrix4(o.matrixWorld); box.union(tmp); return;}
-if(!o.geometry.boundingBox) o.geometry.computeBoundingBox();
-tmp.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
-box.union(tmp);
-});
-return box;
-}
-function select(comp){
-dirty=true;
-selected=comp;
-if(helper){ scene.remove(helper); helper.geometry.dispose(); helper.material.dispose(); helper=null;}
-if(!comp){ panel.classList.remove("open"); markList(); return;}
-helper=new THREE.Box3Helper(solidBox(comp.group).expandByScalar(0.07),0xf2c14e);
-helper.material.depthTest=false; helper.renderOrder=30; scene.add(helper);
-document.getElementById("pname").textContent=comp.name;
-document.getElementById("spec").textContent="当前规格："+comp.spec;
-need.value=""; out.value=""; out.style.display="none";
-copyBtn.style.display="none"; msg.textContent="";
-panel.classList.add("open"); markList();
-}
-function markList(){
-document.querySelectorAll("#listItems button").forEach(function(b,i){
-b.classList.toggle("on",!!selected && comps[i]===selected);
-});
-}
-var listItems=document.getElementById("listItems");
-comps.forEach(function(c){
-var b=document.createElement("button");
-b.innerHTML=""; b.textContent=c.name;
-var s=document.createElement("small"); s.textContent=c.spec; b.appendChild(s);
-b.addEventListener("click",function(){ select(c); list.classList.remove("open");});
-listItems.appendChild(b);
-});
-document.getElementById("listBtn").addEventListener("click",function(){
-list.classList.toggle("open");
-});
-document.getElementById("close").addEventListener("click",function(){ select(null);});
-document.getElementById("make").addEventListener("click",function(){
-if(!selected) return;
-var t=need.value.trim();
-if(!t){ msg.textContent="先写一句想怎么改。"; need.focus(); return;}
-out.value="【龙虾啤酒节舞台3D改动需求】\n组件："+selected.name+
-"\n当前规格："+selected.spec+"\n需求："+t;
-out.style.display="block"; copyBtn.style.display="block";
-msg.textContent="复制这段，粘贴回聊天发给我就行。";
-});
-copyBtn.addEventListener("click",function(){
-function done(){ msg.textContent="已复制，粘贴回聊天发给我。";}
-if(navigator.clipboard && navigator.clipboard.writeText)
-navigator.clipboard.writeText(out.value).then(done,function(){ out.select(); document.execCommand("copy"); done();});
-else { out.select(); document.execCommand("copy"); done();}
-});
-
-/* 画布点选（和拖动旋转分开） */
-var ray=new THREE.Raycaster(), ndc=new THREE.Vector2(), downAt=null;
-renderer.domElement.addEventListener("pointerdown",function(e){ downAt=[e.clientX,e.clientY];});
-renderer.domElement.addEventListener("pointerup",function(e){
-if(!downAt) return;
-var moved=Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1]); downAt=null;
-if(moved>6) return;
-ndc.set((e.clientX/innerWidth)*2-1,-(e.clientY/innerHeight)*2+1);
-ray.setFromCamera(ndc,camera);
-var hits=ray.intersectObjects(comps.map(function(c){return c.group;}),true);
-for(var i=0;i<hits.length;i++){
-var o=hits[i].object;
-if(!o.isMesh) continue;
-var m=Array.isArray(o.material)?o.material[0]:o.material;
-if(m && m.transparent) continue;
-while(o &&!o.userData.comp) o=o.parent;
-if(o){ select(o.userData.comp); return;}
-}
 });
 
 /* ---------- 尺寸与循环 ---------- */
