@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>活动搭建 3D 素材库 · 成品舞台 / Showcase</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#10131a;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+  #app{position:fixed;inset:0}
+  #bar{position:fixed;left:12px;top:12px;z-index:10;color:#fff;background:rgba(10,12,18,.72);
+       padding:10px 14px;border-radius:10px;backdrop-filter:blur(6px);max-width:min(92vw,460px)}
+  #bar h1{font-size:16px;margin:0 0 4px}
+  #bar p{font-size:12.5px;margin:0;opacity:.85;line-height:1.55}
+  #bar button{margin-top:8px;margin-right:6px;padding:6px 12px;border:0;border-radius:8px;cursor:pointer;
+       background:#e63b2e;color:#fff;font-size:13px}
+  #bar button.ghost{background:#2a3040}
+</style>
+<script type="importmap">
+{"imports":{
+  "three":"https://unpkg.com/three@0.180.0/build/three.module.js",
+  "three/addons/":"https://unpkg.com/three@0.180.0/examples/jsm/"
+}}
+</script>
+</head>
+<body>
+<div id="app"></div>
+<div id="bar">
+  <h1>成品舞台示例 · Showcase</h1>
+  <p>108 件标准件组件拼的示例：舞台+LED主副屏+龙门架灯光+音响+贵宾椅。拖动旋转、滚轮缩放。<br>
+     Demo stage assembled from the 108-component library. Drag to orbit, scroll to zoom.</p>
+  <button id="fx">效果开关 Effects</button>
+  <button id="theme" class="ghost">换 LED 主题 Theme</button>
+</div>
+<script type="module">
+import * as THREE_NS from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* components.js 是经典脚本，期望全局 THREE（含 RoundedBoxGeometry 等） */
+window.THREE = Object.assign({}, THREE_NS, { OrbitControls, RoundedBoxGeometry, RoomEnvironment });
+const THREE = window.THREE;
+
+await new Promise((res, rej) => {
+  const s = document.createElement('script');
+  s.src = 'components.js'; s.onload = res; s.onerror = rej;
+  document.head.appendChild(s);
+});
+const EB = window.EB;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.getElementById('app').appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x141824);
+scene.fog = new THREE.Fog(0x141824, 60, 140);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 300);
+camera.position.set(17, 9, 26);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 2.6, 0);
+controls.maxPolarAngle = Math.PI * 0.52;
+controls.enableDamping = true;
+
+scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x2a241c, 0.55));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+sun.position.set(18, 26, 14); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -22; sun.shadow.camera.right = 22;
+sun.shadow.camera.top = 22; sun.shadow.camera.bottom = -22;
+scene.add(sun);
+
+const ground = new THREE.Mesh(
+  new THREE.CircleGeometry(46, 64),
+  new THREE.MeshStandardMaterial({ color: 0x1c212e, roughness: 1 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
+scene.add(ground);
+
+/* ---------- 成品舞台：啤酒节式全场拼搭 ---------- */
+let theme = 'dianyin';
+let screens = [];
+function buildScreens() {
+  screens.forEach(s => scene.remove(s));
+  screens = [];
+  const main = EB.ledMainScreen({ w: 10, h: 5, bottom: 0.7, ground: 0, theme });
+  main.position.z = -5.3; scene.add(main); screens.push(main);
+  [-7.6, -6.2, 6.2, 7.6].forEach(x => {
+    const side = EB.ledSideScreen1x4({ theme });
+    side.position.set(x, 0.7, -4.4); scene.add(side); screens.push(side);
+  });
+}
+scene.add(EB.stage({ w: 18, d: 10, h: 0.7, color: 'red', ramp: 'frontSteps' }));
+buildScreens();
+scene.add(EB.gantryLighting({ span: 18 }));
+[-10.4, 10.4].forEach(x => {
+  const sp = EB.lineArrayGround(); sp.position.set(x, 0, 2); scene.add(sp);
+  const tent = EB.gableTent(); tent.position.set(x * 1.45, 0, 6); tent.rotation.y = x < 0 ? 0.5 : -0.5; scene.add(tent);
+  const stall = EB.marketStall(); stall.position.set(x * 1.5, 0, -2); stall.rotation.y = x < 0 ? Math.PI / 2 : -Math.PI / 2; scene.add(stall);
+});
+for (let r = 0; r < 5; r++)
+  for (let c = 0; c < 14; c++) {
+    const chair = EB.banquetChair({ color: 'red' });
+    chair.position.set(-5.85 + c * 0.9, 0, 9.5 + r * 1.05);
+    chair.rotation.y = Math.PI;
+    scene.add(chair);
+  }
+const carpet = EB.redCarpet({ width: 3, length: 10 });
+carpet.position.set(0, 0.01, 9.8); scene.add(carpet);
+[-4.5, 4.5].forEach(x => {
+  const spark = EB.coldSparkMachine(); spark.position.set(x, 0.7, 4.2); scene.add(spark);
+});
+const signin = EB.checkInArea(); signin.position.set(13.5, 0, 12); signin.rotation.y = -0.6; scene.add(signin);
+
+let fxOn = true;
+document.getElementById('fx').onclick = () => { fxOn = !fxOn; EB.xiaoGuoKaiGuan(scene, fxOn); };
+const themes = ['hongjin', 'dianyin', 'lanqing', 'lanzi', 'fenzi', 'lvjin', 'chenghong'];
+document.getElementById('theme').onclick = () => {
+  theme = themes[(themes.indexOf(theme) + 1) % themes.length];
+  buildScreens();
+};
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+renderer.setAnimationLoop(t => {
+  EB.update(scene, t);
+  controls.update();
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
