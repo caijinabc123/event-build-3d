@@ -247,15 +247,15 @@ No build step. Load Three.js (with `RoundedBoxGeometry`) plus `components.js`:
 <script src="components.js"></script>
 <script>
   // 12×8×0.7m red stage with front ramp and side steps
-  scene.add(EB.wuTai({ w: 12, d: 8, h: 0.7, color: "red", ramp: "frontSteps" }));
+  scene.add(EB.stage({ w: 12, d: 8, h: 0.7, color: "red", ramp: "frontSteps" }));
 
   // 7×4m LED main screen rising from the deck (default red-gold theme)
-  var main = EB.ledZhuPing({ w: 7, h: 4, bottom: 0.7, ground: 0 });
+  var main = EB.ledMainScreen({ w: 7, h: 4, bottom: 0.7, ground: 0 });
   main.position.z = -4.3;
   scene.add(main);
 
   // Lighting gantry, 16m span, 7m high
-  scene.add(EB.longMenJiaDengGuang({ span: 16 }));
+  scene.add(EB.gantryLighting({ span: 16 }));
 
   // Per-frame effect animation
   EB.update(scene, performance.now());
@@ -274,7 +274,7 @@ See [`index.html`](index.html) for a complete runnable demo (Three.js from CDN; 
 - Dimension annotations are off by default; pass `annotations: true` to show them
 - `clone(true)` works for bulk placement; particle-effect items (cold sparks, color smoke, fog) should be called per instance instead of cloned
 
-Component names use pinyin function names with Chinese display names — see the catalogue tables above （结构 structure / 舞台 stage / 灯光 lighting / 音响 audio / 展陈 exhibition / 家具场地 furniture & venue / 特效 effects / 仪式氛围 ceremony / 组合 assemblies).
+**English API:** every component also has an English alias — `EB.stage()`, `EB.ledMainScreen()`, `EB.gantryLighting()`, `EB.banquetChair()`, `EB.xBannerStand()`, `EB.aluCanopy()`, `EB.faceLight()` … (full map: `EB.englishNames`). Helpers: `EB.catalog`, `EB.count`, `EB.effectsSwitch(scene, on)`, `EB.ledThemes()`, `EB.ledBackdrop(...)`. Parameters are English (`w/d/h`, `color`, `theme`, `texture`, `span`, `annotations`); theme keys accept English too (`"red-gold"`, `"edm"`, `"blue-cyan"` …). Pinyin names (`EB.wuTai`) and Chinese aliases keep working. See the catalogue tables above （结构 structure / 舞台 stage / 灯光 lighting / 音响 audio / 展陈 exhibition / 家具场地 furniture & venue / 特效 effects / 仪式氛围 ceremony / 组合 assemblies).
 
 ### License
 

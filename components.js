@@ -162,7 +162,7 @@ var LED_THEMES={
     dots:["#ffd7f4","#ff7ad9","#8fe3ff","#ffd76a","#ffffff"]}
 };
 var LED_THEME_KEYS=["hongjin","lanzi","lanqing","lvjin","fenzi","chenghong","dianyin"];
-var LED_THEME_ALIASES={"红金":"hongjin","红金庆典":"hongjin","redgold":"hongjin",
+var LED_THEME_ALIASES={"红金":"hongjin","红金庆典":"hongjin","redgold":"hongjin","red-gold":"hongjin","blue-violet":"lanzi","blue-cyan":"lanqing","green-gold":"lvjin","pink-violet":"fenzi","orange-red":"chenghong",
   "蓝紫":"lanzi","蓝紫霓虹":"lanzi","霓虹":"lanzi","neon":"lanzi",
   "蓝青":"lanqing","蓝青科技":"lanqing","科技":"lanqing","tech":"lanqing",
   "绿金":"lvjin","绿金森系":"lvjin","森系":"lvjin","forest":"lvjin",
@@ -8423,3 +8423,57 @@ EB.qingDan=[
 EB.qingDan.forEach(function(c){ EB[c[1]]=EB[c[0]]; });
 EB.zongShu=EB.qingDan.length;   /* 组件总数：2026-12-19 新增大棚/控台全套/标准展位/签到区/面光灯/图案灯/染色灯后共 108 件 */
 var EventBuild3D=EB;
+
+/* ---------- English aliases (for international users) ----------
+   Every component is also callable by an English name: EB.stage(), EB.ledMainScreen(), ...
+   Pinyin names and Chinese aliases keep working. */
+(function(){
+  var en={
+    tieHengJia200:"steelTruss200", tieHengJiaFangTou200:"steelTrussCube200",
+    lvJia400:"aluTruss400", hengJiaChangDuan:"trussLongSection", hengJiaLiZhu:"trussColumn",
+    lvJiaFangTao:"aluSleeveBlock", lvJiaFanTou:"aluReversedHead", lvJiaDiZuoTieBan:"aluBasePlate",
+    lvJiaHengDan:"aluCrossBar", shouLaHuLu:"chainHoist", lvJiaXieZhiCheng:"aluDiagonalBrace",
+    lvJiaZhuanJiao400:"aluCorner400", faLanPanLuoShuan:"flangeBolts", dengGou:"lightHook",
+    baoXianSheng:"safetyCable", peiZhongShaDai:"sandbag",
+    longMenJia:"gantry", leiYaJia:"scaffold", leiYaJiaDanKua:"scaffoldSingleBay",
+    leiYaJiaSanKuaDaPing:"scaffoldScreenWall",
+    wuTai:"stage", wuTaiXiePo:"stageRamp", wuTaiTaBu:"stageSteps",
+    heChangTaiJie:"choirRisers", pvcLiTiZi:"pvcLetters",
+    ledPing:"ledScreen", ledBeiJia:"ledBackFrame", ledZhuPing:"ledMainScreen", ledFuPing1x4:"ledSideScreen1x4",
+    guangShuDeng:"beamLights", guangShuDengDanTai:"beamLight", guangShuDengYiPai:"beamLightRow",
+    paDeng:"parLight", paDengDaiLiang:"parLightBar", longMenJiaDengGuang:"gantryLighting",
+    uXingDengGuangJia:"uLightingFrame", dengGuangLiZhu3m:"lightingColumn3m",
+    paDengDengGuangJia:"parLightStand", jiGuangDeng:"laserLight", pinShanDeng:"strobeLight",
+    tiaoGuangTai:"lightingConsole",
+    xianZhenLuoDi:"lineArrayGround", xianZhenDiaoGua:"lineArrayFlown",
+    quanPinYinXiang:"fullRangeSpeaker", fanTingYinXiang:"stageMonitor",
+    yinXiangZuHe:"speakerStack", zhuiGuangDeng:"followSpot", huaTongJia:"micStand",
+    tiaoYinTai:"mixingConsole",
+    liPingZhanJia:"panelDisplayStand", menXingZhanJia:"doorBannerStand",
+    zhuShuiDaoQi5m:"waterFlag5m", aZiBan2x1:"aFrameBoard", qiGongMen12m:"inflatableArch12m",
+    kongPiao:"skyBalloon", yingBinPai:"welcomeSign", yiLaBao:"rollUpBanner",
+    xZhanJia:"xBannerStand", cuXiaoTai:"promoCounter", qianDaoPaiZhaoQiang:"photoWall",
+    yeJingDianShiZhiJia:"tvStand", touYingMu:"projectorScreen",
+    changTiaoZhuo:"longTable", yuanZhuo180:"roundTable180", guiBinYi:"banquetChair",
+    suLiaoDeng:"plasticStool", danRenShaFa:"armchair", yanJiangTai:"lectern",
+    zhangPeng3x3:"tent3x3", pengFang:"marqueeTent", tieMaHuLan:"crowdBarrier",
+    yiMiXian:"queueBarrier", peiDianXiang:"powerDistroBox", guoXianBan:"cableRamp",
+    hangKongXiang:"flightCase", baZhuoBaYi:"barTableSet", zheYangSan:"parasol",
+    shiJiTanWei:"marketStall", renZiDingZhangPeng:"gableTent", weiDang:"hoarding",
+    qiaTanZhuoYi:"meetingSet",
+    yanWuJi:"fogMachine", ganBingJi:"dryIceMachine", paoPaoJi:"bubbleMachine",
+    xueHuaJi:"snowMachine", lengYanHuo:"coldSparkMachine", co2QiZhu:"co2Jet",
+    liPao:"confettiCannon", caiYanJi:"colorSmokeMachine",
+    qiDongQiu:"launchBall", jianCaiTaoZhuang:"ribbonCuttingSet", tuiGanQiDongTai:"launchLeverConsole",
+    jiePaiJia:"unveilingStand", xiangBinTa:"champagneTower", banJiangTai:"awardPodium",
+    huaLan:"flowerBasket", dianJiShi:"foundationStone", hongDiTan:"redCarpet",
+    luoMaZhu:"romanColumn", qiQiuLian:"balloonGarland",
+    hengJiaPenHui:"trussBanner", daPeng:"aluCanopy", kongTaiQuanTao:"controlBooth",
+    biaoZhunZhanWei:"standardBooth3x3", qianDaoQu:"checkInArea",
+    mianGuangDeng:"faceLight", tuAnDeng:"patternMovingHead", ranSeDeng:"washMovingHead"
+  };
+  Object.keys(en).forEach(function(k){ if(EB[k]) EB[en[k]]=EB[k]; });
+  EB.catalog=EB.qingDan; EB.count=EB.zongShu;
+  EB.effectsSwitch=EB.xiaoGuoKaiGuan; EB.ledThemes=EB.ledSeXi; EB.ledBackdrop=EB.ledBeiJing;
+  EB.englishNames=en;
+})();
