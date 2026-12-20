@@ -283,3 +283,9 @@ MIT — see [LICENSE](LICENSE). Free to use, modify, and redistribute; attributi
 ---
 
 *由一线活动搭建从业者与 AI 协作逐件定版 / Built piece by piece with a working event-production practitioner.*
+
+### 同类项目 / Related projects
+
+- [pmx40/stage3d](https://github.com/pmx40/stage3d) — 浏览器 3D 舞台规划器（音响/灯光技术向，线缆与延时计算）/ In-browser 3D stage planner for sound & lighting techs (cables, delays, DMX patch)
+- [a937750307/3Dcdmz](https://github.com/a937750307/3Dcdmz) — 中文 3D 活动场地效果图工具（模板式编辑）/ Chinese 3D event-venue visualizer with templates
+- [dinther/Beam](https://github.com/dinther/beam) — Art-Net 灯光架 3D 预演 / Real-time 3D lighting-rig sandbox driven by Art-Net
