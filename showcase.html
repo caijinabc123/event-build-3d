@@ -1,140 +1,566 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>活动搭建 3D 素材库 · 成品舞台 / Showcase</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>龙虾啤酒节舞台 · 成品展示 / Lobster Beer Festival Stage — 龙虾啤酒节舞台3D</title>
 <style>
-  html,body{margin:0;height:100%;overflow:hidden;background:#10131a;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
-  #app{position:fixed;inset:0}
-  #bar{position:fixed;left:12px;top:12px;z-index:10;color:#fff;background:rgba(10,12,18,.72);
-       padding:10px 14px;border-radius:10px;backdrop-filter:blur(6px);max-width:min(92vw,460px)}
-  #bar h1{font-size:16px;margin:0 0 4px}
-  #bar p{font-size:12.5px;margin:0;opacity:.85;line-height:1.55}
-  #bar button{margin-top:8px;margin-right:6px;padding:6px 12px;border:0;border-radius:8px;cursor:pointer;
-       background:#e63b2e;color:#fff;font-size:13px}
-  #bar button.ghost{background:#2a3040}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#050506;color:#f3efe8;
+font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+#scene{position:fixed;inset:0}
+#scene canvas{display:block;touch-action:none}
+button{font:inherit;min-height:38px;cursor:pointer}
+.bar{position:fixed;left:10px;right:10px;top:10px;z-index:5;display:flex;flex-wrap:wrap;gap:6px;align-items:center;pointer-events:none}
+.bar>*{pointer-events:auto}
+.seg{display:flex;background:rgba(16,16,20,.82);border:1px solid rgba(255,255,255,.14);border-radius:10px;overflow:hidden;backdrop-filter:blur(8px)}
+.seg button{background:none;border:0;color:#cfc9bd;padding:0 13px;font-size:13px}
+.seg button.on{background:#b51d24;color:#fff;font-weight:600}
+.pill{background:rgba(16,16,20,.82);border:1px solid rgba(255,255,255,.14);border-radius:10px;color:#f3efe8;padding:0 13px;font-size:13px;backdrop-filter:blur(8px)}
+.pill.on{border-color:#e8b64c;color:#f2cd7e}
+.spacer{flex:1}
+body.day{background:#9dbfdd}
+body.day #hint{color:rgba(24,36,48,.68)}
+#hint{display:none;position:fixed;left:12px;z-index:4;font-size:12px;color:rgba(243,239,232,.55);
+bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));pointer-events:none}
+#list{position:fixed;z-index:6;left:10px;top:58px;width:min(240px,72vw);max-height:62vh;overflow:auto;
+background:rgba(14,14,18,.94);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:8px;display:none}
+#list.open{display:block}
+#list h2{font-size:12px;margin:4px 6px 8px;color:#a79f8f;font-weight:600;letter-spacing:.08em}
+#list button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:8px;color:#ece7dc;padding:7px 9px;font-size:13.5px}
+#list button:hover,#list button.on{background:rgba(181,29,36,.32)}
+#list small{display:block;color:#968e7d;font-size:11.5px;margin-top:1px}
+#panel{position:fixed;z-index:7;right:10px;top:58px;width:min(320px,calc(100vw - 20px));
+background:rgba(15,15,19,.96);border:1px solid rgba(232,182,76,.45);border-radius:14px;padding:16px;display:none;
+box-shadow:0 14px 44px rgba(0,0,0,.55)}
+#panel.open{display:block}
+#panel h2{margin:0 34px 4px 0;font-size:17px}
+#spec{margin:0 0 12px;font-size:13px;line-height:1.55;color:#b7b0a1}
+#close{position:absolute;right:8px;top:8px;width:38px;background:none;border:0;color:#b7b0a1;font-size:18px}
+label{font-size:12.5px;color:#a79f8f;display:block;margin-bottom:6px}
+textarea{width:100%;background:#0c0c10;border:1px solid rgba(255,255,255,.18);border-radius:9px;color:#f3efe8;
+font:inherit;font-size:14px;padding:9px 10px;resize:vertical}
+#need{min-height:64px}
+#out{min-height:118px;display:none;margin-top:10px;font-size:13px;line-height:1.55;color:#f2cd7e}
+.row{display:flex;gap:8px;margin-top:10px}
+.row button{flex:1;border-radius:9px;font-size:13.5px;padding:0 10px}
+#make{background:#b51d24;border:1px solid #d1333a;color:#fff;font-weight:600}
+#copy{background:none;border:1px solid rgba(255,255,255,.25);color:#f3efe8;display:none}
+#msg{font-size:12.5px;color:#f2cd7e;margin:8px 0 0;min-height:16px}
+#err{position:fixed;inset:auto 12px 12px;z-index:20;background:#3a0d10;border:1px solid #d1333a;border-radius:10px;
+padding:12px 14px;font-size:13px;display:none;white-space:pre-wrap}
+#boot{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;gap:14px;
+align-items:center;justify-content:center;background:#070409;color:#cfc9bd;font-size:14px;text-align:center;padding:24px}
+#boot button{background:#b51d24;border:1px solid #d1333a;border-radius:9px;color:#fff;font-weight:600;padding:0 18px}
+@media (max-width:640px){
+.seg button{padding:0 10px;font-size:12.5px}
+.pill{padding:0 10px;font-size:12.5px}
+#panel{top:auto;left:10px;right:10px;width:auto;
+bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#hint{display:none}
+}
+#specs{position:fixed;left:50%;transform:translateX(-50%);z-index:5;white-space:nowrap;
+background:rgba(16,12,20,.85);border:1px solid rgba(245,185,33,.4);border-radius:10px;
+padding:7px 14px;font-size:12.5px;color:#f2cd7e;backdrop-filter:blur(8px);
+bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media (max-width:640px){#specs{font-size:11px;padding:6px 10px}}
 </style>
-<script type="importmap">
-{"imports":{
-  "three":"https://unpkg.com/three@0.180.0/build/three.module.js",
-  "three/addons/":"https://unpkg.com/three@0.180.0/examples/jsm/"
-}}
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.180.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.180.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+window.THREE = Object.assign({}, THREE, { OrbitControls, RoundedBoxGeometry, RoomEnvironment });
+window.dispatchEvent(new Event("three-ready"));
 </script>
 </head>
 <body>
-<div id="app"></div>
-<div id="bar">
-  <h1>成品舞台示例 · Showcase</h1>
-  <p>108 件标准件组件拼的示例：舞台+LED主副屏+龙门架灯光+音响+贵宾椅。拖动旋转、滚轮缩放。<br>
-     Demo stage assembled from the 108-component library. Drag to orbit, scroll to zoom.</p>
-  <button id="fx">效果开关 Effects</button>
-  <button id="theme" class="ghost">换 LED 主题 Theme</button>
+<div id="scene"></div>
+
+<div class="bar">
+<div class="seg" id="views" role="group" aria-label="机位">
+<button data-view="front" class="on">正前</button>
+<button data-view="left">左前45°</button>
+<button data-view="top">俯视</button>
+<button data-view="back">背面</button>
 </div>
-<script type="module">
-import * as THREE_NS from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+<div class="spacer"></div>
+<div class="seg" id="modes" role="group" aria-label="白天夜景">
+<button data-mode="night" class="on">夜景</button>
+<button data-mode="day">白天</button>
+</div>
+<button class="pill" id="listBtn">选组件</button>
+<button class="pill on" id="fxBtn">效果：开</button>
+</div>
 
-/* components.js 是经典脚本，期望全局 THREE（含 RoundedBoxGeometry 等） */
-window.THREE = Object.assign({}, THREE_NS, { OrbitControls, RoundedBoxGeometry, RoomEnvironment });
-const THREE = window.THREE;
+<nav id="list" aria-label="组件列表"><h2>点一件选中它</h2><div id="listItems"></div></nav>
 
-await new Promise((res, rej) => {
-  const s = document.createElement('script');
-  s.src = 'components.js'; s.onload = res; s.onerror = rej;
-  document.head.appendChild(s);
+<section id="panel" aria-label="组件改动需求">
+<button id="close" aria-label="关闭">✕</button>
+<h2 id="pname"></h2>
+<p id="spec"></p>
+<label for="need">想怎么改？</label>
+<textarea id="need" placeholder="比如：往外移 0.5 米，帕灯换成白色"></textarea>
+<textarea id="out" readonly aria-label="改动需求文本"></textarea>
+<div class="row">
+<button id="make">生成改动文本</button>
+<button id="copy">复制</button>
+</div>
+<p id="msg"></p>
+</section>
+
+<div id="specs">舞台 8×6m · T台 6×3m · LED大屏 8×4m · 灯光架连体八字 150°</div>
+<p id="hint">拖动旋转 · 滚轮/双指缩放 · 点舞台上的组件可提改动需求</p>
+<div id="err"></div>
+<div id="boot"><span id="bootMsg">正在加载 3D 舞台…</span></div>
+
+<script>
+/* 场景初始化只在 three.min.js 与 components.js 都确认加载成功后
+   才被页面末尾的顺序加载器调用，见文件末尾。 */
+function initScene(){
+"use strict";
+window.addEventListener("error",function(e){
+var d=document.getElementById("err"); d.style.display="block";
+d.textContent="页面出错："+(e.message||e.type);
 });
-const EB = window.EB;
 
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.setSize(innerWidth, innerHeight);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-document.getElementById('app').appendChild(renderer.domElement);
-
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x141824);
-scene.fog = new THREE.Fog(0x141824, 60, 140);
-const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-
-const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 300);
-camera.position.set(17, 9, 26);
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0, 2.6, 0);
-controls.maxPolarAngle = Math.PI * 0.52;
-controls.enableDamping = true;
-
-scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x2a241c, 0.55));
-const sun = new THREE.DirectionalLight(0xffffff, 1.6);
-sun.position.set(18, 26, 14); sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-sun.shadow.camera.left = -22; sun.shadow.camera.right = 22;
-sun.shadow.camera.top = 22; sun.shadow.camera.bottom = -22;
-scene.add(sun);
-
-const ground = new THREE.Mesh(
-  new THREE.CircleGeometry(46, 64),
-  new THREE.MeshStandardMaterial({ color: 0x1c212e, roughness: 1 }));
-ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
-scene.add(ground);
-
-/* ---------- 成品舞台：啤酒节式全场拼搭 ---------- */
-let theme = 'dianyin';
-let screens = [];
-function buildScreens() {
-  screens.forEach(s => scene.remove(s));
-  screens = [];
-  const main = EB.ledMainScreen({ w: 10, h: 5, bottom: 0.7, ground: 0, theme });
-  main.position.z = -5.3; scene.add(main); screens.push(main);
-  [-7.6, -6.2, 6.2, 7.6].forEach(x => {
-    const side = EB.ledSideScreen1x4({ theme });
-    side.position.set(x, 0.7, -4.4); scene.add(side); screens.push(side);
-  });
+/* ---------- 画面贴图（从简：红底金字 / 纯红渐变） ---------- */
+function canvasTex(w,h,draw){
+var c=document.createElement("canvas"); c.width=w; c.height=h;
+draw(c.getContext("2d"),w,h);
+var t=new THREE.CanvasTexture(c);
+t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8;
+return t;
 }
-scene.add(EB.stage({ w: 18, d: 10, h: 0.7, color: 'red', ramp: 'frontSteps' }));
-buildScreens();
-scene.add(EB.gantryLighting({ span: 18 }));
-[-10.4, 10.4].forEach(x => {
-  const sp = EB.lineArrayGround(); sp.position.set(x, 0, 2); scene.add(sp);
-  const tent = EB.gableTent(); tent.position.set(x * 1.45, 0, 6); tent.rotation.y = x < 0 ? 0.5 : -0.5; scene.add(tent);
-  const stall = EB.marketStall(); stall.position.set(x * 1.5, 0, -2); stall.rotation.y = x < 0 ? Math.PI / 2 : -Math.PI / 2; scene.add(stall);
+var holder=document.getElementById("scene");
+var renderer=new THREE.WebGLRenderer({antialias:true});
+/* 像素比封顶：手机/触屏 1.25、桌面 1.5，避免高分屏把显存吃满 */
+var touchLike=matchMedia("(pointer: coarse)").matches||Math.min(innerWidth,innerHeight)<=640;
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,touchLike?1.25:1.5));
+renderer.shadowMap.enabled=true; /* 只在白天开太阳投影，夜景无投影光源、不花性能 */
+renderer.shadowMap.type=THREE.PCFShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.18;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+holder.appendChild(renderer.domElement);
+/* WebGL 上下文丢失（显存吃紧/驱动重置）时别白屏崩掉：拦下默认
+   行为等浏览器恢复，恢复后重画一帧。 */
+renderer.domElement.addEventListener("webglcontextlost",function(e){
+e.preventDefault();
+var d=document.getElementById("err"); d.style.display="block";
+d.textContent="3D 画面暂时中断，正在等浏览器恢复…";
 });
-for (let r = 0; r < 5; r++)
-  for (let c = 0; c < 14; c++) {
-    const chair = EB.banquetChair({ color: 'red' });
-    chair.position.set(-5.85 + c * 0.9, 0, 9.5 + r * 1.05);
-    chair.rotation.y = Math.PI;
-    scene.add(chair);
-  }
-const carpet = EB.redCarpet({ width: 3, length: 10 });
-carpet.position.set(0, 0.01, 9.8); scene.add(carpet);
-[-4.5, 4.5].forEach(x => {
-  const spark = EB.coldSparkMachine(); spark.position.set(x, 0.7, 4.2); scene.add(spark);
+renderer.domElement.addEventListener("webglcontextrestored",function(){
+document.getElementById("err").style.display="none"; dirty=true;
 });
-const signin = EB.checkInArea(); signin.position.set(13.5, 0, 12); signin.rotation.y = -0.6; scene.add(signin);
 
-let fxOn = true;
-document.getElementById('fx').onclick = () => { fxOn = !fxOn; EB.xiaoGuoKaiGuan(scene, fxOn); };
-const themes = ['hongjin', 'dianyin', 'lanqing', 'lanzi', 'fenzi', 'lvjin', 'chenghong'];
-document.getElementById('theme').onclick = () => {
-  theme = themes[(themes.indexOf(theme) + 1) % themes.length];
-  buildScreens();
+var scene=new THREE.Scene();
+scene.background=new THREE.Color(0x070409);
+scene.fog=new THREE.Fog(0x070409,55,140);
+var camera=new THREE.PerspectiveCamera(42,1,0.1,280);
+
+var hemi=new THREE.HemisphereLight(0xbfc8e8,0x1a1210,0.75);
+scene.add(hemi);
+var key=new THREE.DirectionalLight(0xfff1dd,1.9);
+key.position.set(9,16,18);
+key.shadow.mapSize.set(2048,2048);
+key.shadow.camera.left=-23; key.shadow.camera.right=23;
+key.shadow.camera.top=23; key.shadow.camera.bottom=-23;
+key.shadow.camera.near=2; key.shadow.camera.far=95;
+key.shadow.bias=-0.0004; key.shadow.normalBias=0.03;
+scene.add(key);
+var fill=new THREE.DirectionalLight(0xaac0ff,0.5); fill.position.set(-12,8,10); scene.add(fill);
+var rim=new THREE.DirectionalLight(0xffd9a0,0.65); rim.position.set(0,10,-16); scene.add(rim);
+
+var ground=new THREE.Mesh(new THREE.CircleGeometry(80,64),
+new THREE.MeshStandardMaterial({color:0x160b18,roughness:0.92,metalness:0}));
+ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
+
+/* 组件登记：点选 / 列表 / 弹窗共用 */
+var comps=[];
+function reg(group,name,spec){
+group.userData.comp={name:name,spec:spec,group:group};
+comps.push(group.userData.comp); scene.add(group); return group;
+}
+function grp(){ return new THREE.Group();}
+function put(parent,obj,x,y,z,ry){
+obj.position.set(x,y,z); if(ry) obj.rotation.y=ry; parent.add(obj); return obj;
+}
+
+/* 龙虾啤酒节舞台：定版尺寸 舞台8×6 / T台6×3 / LED 8×4 / 灯光架八字150°
+   全部真调用共享组件源 EB.*，本页只写摆位。+Z 朝观众，单位米。 */
+var ANG=30*Math.PI/180; /* 斜段偏离中间横梁延长线30°，即与中间段夹角150° */
+/* 灯光架连体三段的共用摆位（副屏也按同一条斜线避让）：
+   中间横梁 z=-3.75、转角在 x=±4.5（主屏两侧屏缝里）、梁中心高5.6、
+   两侧斜段各长5.4m。屏顶4.7m，横梁和横排帕灯全在屏顶之上。 */
+var TRUSS_Z=-3.75, JOINT_X=4.5, BEAM_Y=5.6, SIDE_LEN=5.4;
+
+/* 主舞台 8×6×0.7 蓝色哑光，后沿 z=-3、前沿 z=+3 */
+reg(EB.wuTai({w:8,d:6,h:0.7,color:"blue"}),
+"主舞台","8×6m（宽×深）· 高 0.7m · 蓝色哑光");
+
+/* 单独T台 6×3：长6宽3同高，从前沿中部向前伸出，衔接处 z=3 无缝 */
+var ttai=EB.wuTai({w:3,d:6,h:0.7,color:"blue"});
+ttai.position.z=6;
+reg(ttai,"T台","6×3m（长6×宽3）· 高 0.7m 与主舞台同高 · 从舞台前沿中部向前伸出 6m · 蓝色哑光");
+
+/* 主舞台左右两侧踏步：独立件宽1m、3级配0.7m台高，贴侧边
+   x=±4 向外伸出0.9m，靠前部 z=1.6（避开台前灯、T台与线阵） */
+[-1,1].forEach(function(s){
+var st=EB.wuTaiTaBu({h:0.7,color:"blue"});
+st.position.set(s*4,0,1.6); st.rotation.y=s*Math.PI/2;
+reg(st,(s<0?"左侧":"右侧")+"踏步","宽 1m · 3 级踏步配 0.7m 台高 · 蓝色哑光 · 贴主舞台"+(s<0?"左":"右")+"侧边前部向外伸出 0.9m");
+});
+
+/* LED 画面：「绚丽电音」主题（theme:"dianyin"），组件源纯
+   Canvas 程序生成——粒子光带斜贯+霓虹三角线+螺旋光晕+光斑，
+   无具体元素无文字，不生图、零图片容量。主屏与两侧副屏同套
+   主题，各屏按自身宽高比生成。 */
+
+/* LED大屏 8×4：下沿从台面0.7起，背架贴后沿 */
+var main=EB.ledZhuPing({w:8,h:4,bottom:0.7,ground:0,theme:"dianyin"});
+main.position.z=-3.15;
+reg(main,"LED大屏","8×4m · 屏下沿从台面 0.7m 起、顶 4.7m · 绚丽电音画面：品红/金/青粒子光带+霓虹三角线+螺旋光晕，无具体元素无文字 · 背架贴舞台后沿");
+
+/* 两侧各2块竖副屏 1.5×4：与同侧灯光架斜段平行、站在斜架前0.8m。
+   按斜段坐标 t（转角为0）两屏占 0.8~2.3 / 2.6~4.1，内立柱在 t=0、
+   外立柱在 t=5.0，两头都留足空档，正面看立柱不被屏挡。画面与
+   主屏同为绚丽电音主题。 */
+[-1,1].forEach(function(s){
+var g=grp(); g.position.set(s*JOINT_X,0,TRUSS_Z); g.rotation.y=-s*ANG;
+[1.55,3.35].forEach(function(t){
+put(g,EB.ledFuPing1x4({w:1.5,h:4,bottom:0.7,ground:0,theme:"dianyin"}),s*t,0,0.8);
+});
+reg(g,(s<0?"左侧":"右侧")+"副屏","2 块 1.5×4m 竖屏 · 与主屏同套绚丽电音画面（粒子光带+霓虹三角线+螺旋光晕，无具体元素无文字）· 下沿 0.7m 与主屏齐顶 · 与两侧斜架平行向前张开，内外留出立柱位置、不挡架体 · 带小背架");
+});
+
+/* 灯光架整体连体八字（蔡锦纠正：不是从中间分体）：
+   中间一段9m横梁在主屏上方横贯、不断开，两端转角方头接两侧
+   各5.4m斜段，斜段向前张开、与中间段夹角150°，拉长伸到副屏
+   外侧之外。内立柱在主屏与副屏之间的屏缝、外立柱在副屏外侧，
+   横梁全程在屏顶之上，正面看架体完整露在屏外。 */
+var rig=grp();
+put(rig,EB.hengJiaChangDuan({len:JOINT_X*2,type:"alu"}),0,BEAM_Y,TRUSS_Z);
+/* 中间横梁光束灯4台：内侧冲天、外侧陡下打地，不平射观众 */
+[[-3.3,0.72],[-1.1,-0.78],[1.1,-0.78],[3.3,0.72]].forEach(function(q){
+put(rig,EB.guangShuDeng({color:"purple",beamLen:9,tilt:q[1],
+pan:(q[0]<0?-1:1)*(Math.abs(q[0])>2?0.22:0.10)}),q[0],BEAM_Y+0.21,TRUSS_Z+0.1);
+});
+/* 中间横梁帕灯一排11台：粉紫/暖黄相间，只亮灯珠无光束 */
+for(var mp=0;mp<11;mp++)
+put(rig,EB.paDeng({color:(mp%2?"warm":"purple"),tilt:0.25}),-4+mp*0.8,5.12,TRUSS_Z+0.3);
+[-1,1].forEach(function(s){
+/* 转角方头把中间段和斜段接成一体 + 屏缝里的内立柱 */
+put(rig,EB.lvJiaZhuanJiao400(),s*JOINT_X,BEAM_Y-0.2,TRUSS_Z);
+put(rig,EB.hengJiaLiZhu({len:BEAM_Y,type:"alu"}),s*JOINT_X,BEAM_Y/2,TRUSS_Z);
+put(rig,EB.lvJiaDiZuoTieBan(),s*JOINT_X,0,TRUSS_Z);
+put(rig,EB.peiZhongShaDai(),s*JOINT_X,0,TRUSS_Z-0.45);
+for(var a=0;a<6;a++)
+put(rig,EB.paDeng({color:(a%2?"warm":"purple"),tilt:0.05}),s*JOINT_X,0.85+a*0.78,TRUSS_Z+0.36);
+/* 斜段：本地坐标转角为原点、t 向外，+Z 朝观众 */
+var g=grp(); g.position.set(s*JOINT_X,0,TRUSS_Z); g.rotation.y=-s*ANG; rig.add(g);
+put(g,EB.hengJiaChangDuan({len:SIDE_LEN,type:"alu"}),s*SIDE_LEN/2,BEAM_Y,0);
+/* 外立柱在副屏外侧之外（t=5.0，副屏最外到4.1），梁头再伸出0.4m */
+put(g,EB.hengJiaLiZhu({len:BEAM_Y,type:"alu"}),s*5.0,BEAM_Y/2,0);
+put(g,EB.lvJiaDiZuoTieBan(),s*5.0,0,0);
+put(g,EB.peiZhongShaDai(),s*5.0,0,-0.45);
+for(var b=0;b<6;b++)
+put(g,EB.paDeng({color:(b%2?"warm":"purple"),tilt:0.05}),s*5.0,0.85+b*0.78,0.36);
+/* 斜段光束灯3台：冲天/陡下打地/冲天 */
+[[1.3,-0.78],[2.95,0.72],[4.6,-0.78]].forEach(function(q,i){
+put(g,EB.guangShuDeng({color:"purple",beamLen:9,tilt:q[1],
+pan:s*(0.12+i*0.10)}),s*q[0],BEAM_Y+0.21,0.1);
+});
+/* 斜段横排帕灯6台，沿梁排到外立柱 */
+for(var p=0;p<6;p++)
+put(g,EB.paDeng({color:(p%2?"warm":"purple"),tilt:0.25}),s*(0.7+p*0.85),5.12,0.3);
+});
+reg(rig,"灯光架（连体八字）","400 铝架连体三段 · 中间横梁 9m 在主屏上方横贯不断开 · 两侧斜段各 5.4m 从中间段两端向前张开、与中间段夹角 150°，伸到副屏外侧之外 · 横梁中心高 5.6m · 内立柱在主屏与副屏之间、外立柱在副屏外侧，架体不被屏挡 · 紫色光束灯 10 台部分冲天部分打地 · 帕灯横排 23 台+立柱竖排 24 台只亮灯珠");
+
+/* 两侧落地线阵（低音炮底座+4只），微内撇 */
+[-1,1].forEach(function(s){
+var a=EB.xianZhenLuoDi(); a.position.set(s*9.4,0,0.6); a.rotation.y=-s*0.14;
+reg(a,(s<0?"左侧":"右侧")+"落地线阵音响","低音炮底座+4 只线阵箱体朝外弧 · 舞台侧地面 · 微内撇朝观众区");
+});
+
+/* 台前返听2只 + 台面紫色地排光束灯4台（朝后上方打，不射观众） */
+var front=grp();
+[-2.8,2.8].forEach(function(x){
+put(front,EB.fanTingYinXiang(),x,0.7,2.35,Math.PI);
+});
+[-3.5,-1.9,1.9,3.5].forEach(function(x,i){
+var f=EB.guangShuDeng({color:"purple",beamLen:6.5,tilt:-0.85,pan:(x<0?-1:1)*0.2});
+put(front,f,x,0.7,2.65,Math.PI);
+});
+reg(front,"台前返听与地排灯","楔形返听 2 只斜面对演员 · 紫色光束灯 4 台台前沿朝后上方打");
+
+/* 紫色氛围光 */
+var glow=new THREE.PointLight(0x8a2be2,60,40,1.8); glow.position.set(0,7,4); scene.add(glow);
+var glow2=new THREE.PointLight(0xff2ea6,26,26,1.8); glow2.position.set(0,2.5,9); scene.add(glow2);
+
+/* ---------- 机位 ---------- */
+var controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true; controls.dampingFactor=0.08;
+controls.maxPolarAngle=Math.PI*0.52; controls.minDistance=5; controls.maxDistance=95;
+var VIEWS={
+front:{dir:[0,0.16,1], target:[0,2.6,0.5], dist:24},
+left: {dir:[-0.72,0.34,0.72],target:[0,2.3,1], dist:25},
+top: {dir:[0,1,0.45],target:[0,0,1.5], dist:30},
+back: {dir:[0.45,0.3,-1],target:[0,2.6,-1], dist:22}
 };
+var curView="front", dirty=true;
+controls.addEventListener("change",function(){ dirty=true; });
+function setView(name){
+curView=name; dirty=true;
+var v=VIEWS[name], aspect=innerWidth/Math.max(innerHeight,1);
+var dist=v.dist*(aspect>=1.25?1:Math.min(2.5,Math.pow(1.25/aspect,0.92)));
+var d=new THREE.Vector3(v.dir[0],v.dir[1],v.dir[2]).normalize();
+controls.target.set(v.target[0],v.target[1],v.target[2]);
+camera.position.copy(controls.target).add(d.multiplyScalar(dist));
+camera.lookAt(controls.target); controls.update();
+document.querySelectorAll("#views button").forEach(function(b){
+b.classList.toggle("on",b.dataset.view===name);
+});
+}
+document.getElementById("views").addEventListener("click",function(e){
+if(e.target.dataset && e.target.dataset.view) setView(e.target.dataset.view);
+});
 
-addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
+/* ---------- 效果开关 ---------- */
+var fxOn=true, fxBtn=document.getElementById("fxBtn");
+function setFx(on){
+fxOn=EB.xiaoGuoKaiGuan(scene,on);
+fxBtn.textContent="效果："+(fxOn?"开":"关");
+fxBtn.classList.toggle("on",fxOn); dirty=true;
+}
+fxBtn.addEventListener("click",function(){ setFx(!fxOn); });
+
+/* ---------- 白天 / 夜景 ----------
+白天：蓝天渐变 + 太阳自然光（带投影）+ 浅灰地面，光束灯珠
+自动关掉只看模型结构（想看可再点「效果」打开）；夜景恢复
+原来的黑底灯光。默认夜景。 */
+var skyTex=canvasTex(16,512,function(g,w,h){
+var gr=g.createLinearGradient(0,0,0,h);
+gr.addColorStop(0,"#3a77bd"); gr.addColorStop(.42,"#6ea3d6");
+gr.addColorStop(.72,"#aecfe8"); gr.addColorStop(1,"#dce8f0");
+g.fillStyle=gr; g.fillRect(0,0,w,h);
 });
-renderer.setAnimationLoop(t => {
-  EB.update(scene, t);
-  controls.update();
-  renderer.render(scene, camera);
+var dayGroundTex=canvasTex(512,512,function(g,w,h){
+/* 中间浅灰广场，边缘淡入天际色，不露圆边 */
+var gr=g.createRadialGradient(w/2,h/2,10,w/2,h/2,w/2);
+gr.addColorStop(0,"#b3b1ac"); gr.addColorStop(.52,"#b8b9b4");
+gr.addColorStop(.8,"#c3ccd0"); gr.addColorStop(1,"#d8e4ee");
+g.fillStyle=gr; g.fillRect(0,0,w,h);
 });
+var MODES={
+night:{bg:new THREE.Color(0x070409), fog:[0x070409,55,140], exposure:1.18,
+ hemi:[0xbfc8e8,0x1a1210,0.75], key:[0xfff1dd,1.9,9,16,18,false],
+ fill:[0xaac0ff,0.5], rim:[0xffd9a0,0.65], ground:0x160b18, map:null, fx:true},
+day:{bg:skyTex, fog:[0xd0dfea,85,215], exposure:1.02,
+ hemi:[0xc4dcf2,0x8f8a80,1.05], key:[0xfff4e0,2.9,15,22,15,true],
+ fill:[0xbcd2ea,0.45], rim:[0xffffff,0.35], ground:0xffffff, map:dayGroundTex, fx:false}
+};
+function setMode(name){
+var m=MODES[name]; if(!m) return;
+scene.background=m.bg;
+scene.fog.color.setHex(m.fog[0]); scene.fog.near=m.fog[1]; scene.fog.far=m.fog[2];
+renderer.toneMappingExposure=m.exposure;
+hemi.color.setHex(m.hemi[0]); hemi.groundColor.setHex(m.hemi[1]); hemi.intensity=m.hemi[2];
+key.color.setHex(m.key[0]); key.intensity=m.key[1];
+key.position.set(m.key[2],m.key[3],m.key[4]); key.castShadow=m.key[5];
+fill.color.setHex(m.fill[0]); fill.intensity=m.fill[1];
+rim.color.setHex(m.rim[0]); rim.intensity=m.rim[1];
+ground.material.color.setHex(m.ground);
+if(ground.material.map!==m.map){ ground.material.map=m.map; ground.material.needsUpdate=true; }
+document.body.classList.toggle("day",name==="day");
+document.querySelectorAll("#modes button").forEach(function(b){
+b.classList.toggle("on",b.dataset.mode===name);
+});
+setFx(m.fx);
+}
+document.getElementById("modes").addEventListener("click",function(e){
+if(e.target.dataset && e.target.dataset.mode) setMode(e.target.dataset.mode);
+});
+
+/* ---------- 点选组件 + 改动弹窗 ---------- */
+var panel=document.getElementById("panel"), list=document.getElementById("list"),
+need=document.getElementById("need"), out=document.getElementById("out"),
+copyBtn=document.getElementById("copy"), msg=document.getElementById("msg"),
+selected=null, helper=null;
+
+function solidBox(group){
+var box=new THREE.Box3(), tmp=new THREE.Box3();
+group.updateWorldMatrix(true,true);
+group.traverse(function(o){
+if(!o.isMesh ||!o.geometry) return;
+var m=Array.isArray(o.material)?o.material[0]:o.material;
+if(m && m.transparent) return; /* 光束锥不算进高亮框 */
+if(o.isInstancedMesh){ o.computeBoundingBox();
+tmp.copy(o.boundingBox).applyMatrix4(o.matrixWorld); box.union(tmp); return;}
+if(!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+tmp.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
+box.union(tmp);
+});
+return box;
+}
+function select(comp){
+dirty=true;
+selected=comp;
+if(helper){ scene.remove(helper); helper.geometry.dispose(); helper.material.dispose(); helper=null;}
+if(!comp){ panel.classList.remove("open"); markList(); return;}
+helper=new THREE.Box3Helper(solidBox(comp.group).expandByScalar(0.07),0xf2c14e);
+helper.material.depthTest=false; helper.renderOrder=30; scene.add(helper);
+document.getElementById("pname").textContent=comp.name;
+document.getElementById("spec").textContent="当前规格："+comp.spec;
+need.value=""; out.value=""; out.style.display="none";
+copyBtn.style.display="none"; msg.textContent="";
+panel.classList.add("open"); markList();
+}
+function markList(){
+document.querySelectorAll("#listItems button").forEach(function(b,i){
+b.classList.toggle("on",!!selected && comps[i]===selected);
+});
+}
+var listItems=document.getElementById("listItems");
+comps.forEach(function(c){
+var b=document.createElement("button");
+b.innerHTML=""; b.textContent=c.name;
+var s=document.createElement("small"); s.textContent=c.spec; b.appendChild(s);
+b.addEventListener("click",function(){ select(c); list.classList.remove("open");});
+listItems.appendChild(b);
+});
+document.getElementById("listBtn").addEventListener("click",function(){
+list.classList.toggle("open");
+});
+document.getElementById("close").addEventListener("click",function(){ select(null);});
+document.getElementById("make").addEventListener("click",function(){
+if(!selected) return;
+var t=need.value.trim();
+if(!t){ msg.textContent="先写一句想怎么改。"; need.focus(); return;}
+out.value="【龙虾啤酒节舞台3D改动需求】\n组件："+selected.name+
+"\n当前规格："+selected.spec+"\n需求："+t;
+out.style.display="block"; copyBtn.style.display="block";
+msg.textContent="复制这段，粘贴回聊天发给我就行。";
+});
+copyBtn.addEventListener("click",function(){
+function done(){ msg.textContent="已复制，粘贴回聊天发给我。";}
+if(navigator.clipboard && navigator.clipboard.writeText)
+navigator.clipboard.writeText(out.value).then(done,function(){ out.select(); document.execCommand("copy"); done();});
+else { out.select(); document.execCommand("copy"); done();}
+});
+
+/* 画布点选（和拖动旋转分开） */
+var ray=new THREE.Raycaster(), ndc=new THREE.Vector2(), downAt=null;
+renderer.domElement.addEventListener("pointerdown",function(e){ downAt=[e.clientX,e.clientY];});
+renderer.domElement.addEventListener("pointerup",function(e){
+if(!downAt) return;
+var moved=Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1]); downAt=null;
+if(moved>6) return;
+ndc.set((e.clientX/innerWidth)*2-1,-(e.clientY/innerHeight)*2+1);
+ray.setFromCamera(ndc,camera);
+var hits=ray.intersectObjects(comps.map(function(c){return c.group;}),true);
+for(var i=0;i<hits.length;i++){
+var o=hits[i].object;
+if(!o.isMesh) continue;
+var m=Array.isArray(o.material)?o.material[0]:o.material;
+if(m && m.transparent) continue;
+while(o &&!o.userData.comp) o=o.parent;
+if(o){ select(o.userData.comp); return;}
+}
+});
+
+/* ---------- 尺寸与循环 ---------- */
+function resize(){
+renderer.setSize(innerWidth,innerHeight);
+camera.aspect=innerWidth/Math.max(innerHeight,1);
+camera.updateProjectionMatrix(); dirty=true;
+}
+addEventListener("resize",function(){ resize();});
+resize(); setView("front");
+/* 全页只有一个渲染循环：静止时不重画（dirty 标记），页面不可见
+   时整段停掉 requestAnimationFrame，回来再启动并补画一帧。
+   切机位/开关效果/弹窗都不会再启动第二个循环。 */
+var rafId=0;
+function loop(){
+rafId=requestAnimationFrame(loop);
+try{
+    /* 本场景无粒子组件，不必每帧遍历全场 */
+controls.update();
+if(dirty){ dirty=false; renderer.render(scene,camera); }
+}catch(err){
+var d=document.getElementById("err"); d.style.display="block";
+d.textContent="渲染出错："+(err && err.message);
+}
+}
+function startLoop(){
+if(!rafId && !document.hidden) rafId=requestAnimationFrame(loop);
+}
+document.addEventListener("visibilitychange",function(){
+if(document.hidden){ cancelAnimationFrame(rafId); rafId=0; }
+else { dirty=true; startLoop(); }
+});
+startLoop();
+}
+</script>
+<script>
+/* ---------- 顺序加载器（修间歇性 THREE is not defined） ----------
+   原来是三个同步 script 标签：three.min.js → components.js →
+   场景脚本，顺序本身没错，也没有 async/defer。但 three.min.js
+   把 globalThis.THREE 写在文件最末尾，那一次只要没下全/被中断/
+   加载失败，浏览器照样接着执行 components.js 和场景脚本，第一
+   处用 THREE 就抛 ReferenceError，整页崩掉；下全了就一点不卡，
+   所以时崩时好。
+   现在改成：先加载 three，确认 THREE 真的定义好才加载
+   components，确认 EB 定义好才初始化场景；任何一步失败或
+   下到的文件不完整，都自动重试（最多 4 次，带重试参数绕过坏
+   缓存），实在不行显示可点的重新加载按钮，而不是崩掉。 */
+(function(){
+"use strict";
+var boot=document.getElementById("boot"), msg=document.getElementById("bootMsg");
+var started=false;
+function loadOne(src,ready,label,attempt,done,fail){
+if(ready()){ done(); return; }
+if(attempt>4){ fail(label); return; }
+if(attempt>1) msg.textContent=label+"加载不完整，正在重试（第 "+attempt+" 次）…";
+var s=document.createElement("script");
+s.src=src+(attempt>1?(src.indexOf("?")>=0?"&":"?")+"retry="+attempt+"-"+Date.now():"");
+s.onload=function(){
+/* 文件到了但不完整时全局变量不会定义，按失败处理继续重试 */
+if(ready()) done();
+else setTimeout(function(){ loadOne(src,ready,label,attempt+1,done,fail); },300*attempt);
+};
+s.onerror=function(){
+setTimeout(function(){ loadOne(src,ready,label,attempt+1,done,fail); },300*attempt);
+};
+document.head.appendChild(s);
+}
+function fail(label){
+msg.textContent=label+"多次加载失败，可能是网络不稳。点下面重新加载试试。";
+var b=document.createElement("button");
+b.textContent="重新加载";
+b.addEventListener("click",function(){ location.reload(); });
+boot.appendChild(b);
+}
+function bootLib(){
+loadOne("components.js",function(){
+return typeof EB!=="undefined" && typeof EB.wuTai==="function";
+},"舞台组件库",1,function(){
+if(started) return; started=true;
+try{ initScene(); boot.style.display="none"; }
+catch(err){
+msg.textContent="3D 舞台初始化出错："+(err && err.message);
+var b=document.createElement("button");
+b.textContent="重新加载";
+b.addEventListener("click",function(){ location.reload(); });
+boot.appendChild(b);
+}
+},fail);
+}
+if(window.THREE && window.THREE.WebGLRenderer) bootLib();
+else window.addEventListener("three-ready",bootLib,{once:true});
+})();
 </script>
 </body>
 </html>
