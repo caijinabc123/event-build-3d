@@ -8,6 +8,15 @@
 
 ---
 
+![龙虾啤酒节成品舞台 / Lobster Beer Festival stage](showcase.png)
+
+*成品展示：龙虾啤酒节舞台（[在线旋转查看](https://caijinabc123.github.io/event-build-3d/showcase.html)）/ Showcase: lobster beer festival stage ([view in 3D](https://caijinabc123.github.io/event-build-3d/showcase.html))*
+
+![素材库与LED七套色系 / Library and LED themes](preview.png)
+
+*素材库预览与 LED 七套色系（[在线示例](https://caijinabc123.github.io/event-build-3d/)）/ Library preview and LED themes ([live demo](https://caijinabc123.github.io/event-build-3d/))*
+
+
 ## 中文说明
 
 ### 这是什么
