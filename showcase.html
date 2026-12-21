@@ -390,6 +390,7 @@ try{
 controls.update();
 if(dirty){ dirty=false; renderer.render(scene,camera); }
 }catch(err){
+cancelAnimationFrame(rafId); rafId=0;
 var d=document.getElementById("err"); d.style.display="block";
 d.textContent="渲染出错："+(err && err.message);
 }
@@ -425,7 +426,7 @@ if(ready()){ done(); return; }
 if(attempt>4){ fail(label); return; }
 if(attempt>1) msg.textContent=label+"加载不完整，正在重试（第 "+attempt+" 次）…";
 var s=document.createElement("script");
-s.src=src+(attempt>1?(src.indexOf("?")>=0?"&":"?")+"retry="+attempt+"-"+Date.now():"");
+s.src=src+(attempt>1&&src.indexOf("data:")!==0?(src.indexOf("?")>=0?"&":"?")+"retry="+attempt+"-"+Date.now():"");
 s.onload=function(){
 /* 文件到了但不完整时全局变量不会定义，按失败处理继续重试 */
 if(ready()) done();
